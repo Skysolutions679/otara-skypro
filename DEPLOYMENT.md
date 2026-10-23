@@ -87,6 +87,36 @@ binding are packaged as Pages Functions.
    Pages, then configure the Access applications for that hostname.
    The command is `pages deploy dist`, not `wrangler deploy`.
 
+## GitHub production deployment
+
+The workflow in `.github/workflows/cloudflare-pages.yml` checks pull requests
+and deploys to Cloudflare Pages after each push to `main`. It builds the public
+assets, runs the payment tests and deployment preflight, then publishes `dist`
+and the root-level Pages Functions to the `otara-skypro` project on the
+production `main` branch. This uses GitHub Actions as the Git-to-production
+connection; do not also enable a Cloudflare Pages Git build for this repository,
+or pushes could trigger duplicate deployments.
+
+Before merging or pushing production changes:
+
+1. Complete the one-time Cloudflare setup above, including creating the
+  `otara-skypro` Pages project and configuring its D1 binding.
+2. In the GitHub repository, open **Settings > Secrets and variables > Actions**.
+  Add the `CLOUDFLARE_API_TOKEN` secret with Cloudflare Pages edit permission
+  for the account, and the `CLOUDFLARE_ACCOUNT_ID` variable with that account's
+  ID. Do not store the API token in the repository or workflow file.
+3. Replace the D1, Access team domain, and admin email placeholders in
+  `wrangler.toml`. The workflow preflight intentionally fails until these
+  production values are valid. Configure `ACCESS_AUD` and the M-Pesa values
+  separately as Pages project secrets/environment variables, as described
+  below.
+4. Apply D1 migrations to the remote database manually before deploying a
+  change that depends on a new schema. The workflow does not apply migrations.
+
+Pull requests targeting `main` run the build and tests without deploying.
+Pushes to `main` additionally require a passing deployment preflight and
+configured Cloudflare credentials before production deploy.
+
 ## Guest checkout with M-Pesa Daraja
 
 Guests book without an account. The current site is Cloudflare Pages Functions
