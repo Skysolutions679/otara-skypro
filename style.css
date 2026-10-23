@@ -236,7 +236,7 @@ p{margin:0} ul,ol{margin:0;padding:0;list-style:none}
 .hero-img{
   position:absolute;inset:0;
   background-size:cover;background-position:center;background-repeat:no-repeat;
-  background-image:url('/images/hero.png');
+  background-image:url('');
   opacity:.7;
   transform:scale(1.12);
   animation:heroKenBurns 18s var(--ease-out-expo) forwards;
