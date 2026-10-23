@@ -1,0 +1,12 @@
+name = "events"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-10-22"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "events"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+ACCESS_TEAM_DOMAIN = "REPLACE_WITH_TEAM.cloudflareaccess.com"
+ADMIN_EMAILS = "REPLACE_WITH_ADMIN_EMAIL"

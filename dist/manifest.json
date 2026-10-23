@@ -1,0 +1,19 @@
+{
+  "name": "Otara SkyPro — Curated Experiences",
+  "short_name": "Otara SkyPro",
+  "description": "Corporate galas, weddings, retreats — curated, coordinated, unforgettable.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0e0d0b",
+  "theme_color": "#d4af5e",
+  "icons": [
+    {
+      "src": "images/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

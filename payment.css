@@ -1,0 +1,16 @@
+.payment-box{max-width:560px}
+.payment-pending{margin:.75rem 0;color:var(--gold)}
+.payment-options{display:grid;gap:.65rem;margin:1rem 0}
+.payment-option{display:flex;align-items:center;justify-content:space-between;gap:1rem;text-align:left}
+.payment-option small{font-size:.75rem;color:var(--text-dim)}
+.payment-option[disabled]{opacity:.58;cursor:not-allowed}
+.payment-config-hint{font-size:.82rem;color:var(--text-dim)}
+.phone-confirmation{font-size:.82rem;color:var(--gold);min-height:1.2em;margin-top:.35rem}
+.payment-consent{display:flex;align-items:flex-start;gap:.55rem;margin-top:.65rem;color:var(--text-dim);font-size:.8rem;line-height:1.5}
+.payment-consent input{margin-top:.2rem;flex:none;accent-color:var(--gold)}
+.retry-payment{display:grid;gap:.65rem;margin-top:1rem;padding:1rem;border:1px solid var(--hairline);border-radius:12px}
+.payment-cancel-note{font-size:.75rem;color:var(--text-dim);margin-top:.9rem}
+.booking-recovery{margin:.8rem 0;padding:.8rem;border:1px solid var(--hairline);border-radius:10px;text-align:left}
+.booking-recovery summary{cursor:pointer;color:var(--gold);font-size:.85rem}
+.booking-recovery p{font-size:.78rem;color:var(--text-dim)}
+.booking-recovery code{display:block;overflow-wrap:anywhere;padding:.6rem;background:#0e0d0b;border-radius:6px}

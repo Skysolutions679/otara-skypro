@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#0e0d0b"/>
+  <title>Host Portal — Otara SkyPro</title>
+  <meta name="description" content="Manage Otara SkyPro listings from the secure host portal."/>
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="shared-ui.css"/>
+  <link rel="stylesheet" href="admin.css"/>
+</head>
+<body>
+  <script src="icons.js"></script>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="nav scrolled admin-nav">
+    <a href="index.html" class="nav-logo"><img class="brand-mark" src="images/logo.svg" alt=""/> <span>Otara SkyPro</span></a>
+    <nav aria-label="Primary"><ul class="nav-links">
+      <li><a href="index.html">Public site</a></li><li><a href="events.html">Events</a></li>
+    </ul></nav>
+    <span class="admin-role">Host Portal</span>
+  </header>
+  <main id="main" class="admin-main">
+    <section class="admin-heading">
+      <div><p class="section-tag">Event operations</p><h1>Manage <em>events</em></h1>
+        <p>Create, edit, publish and remove event listings. Changes are shared through the Cloudflare database.</p>
+      </div>
+      <button class="btn-primary" id="createEventBtn" type="button">Create event</button>
+    </section>
+    <p class="admin-notice" role="status">This portal is protected by Cloudflare Access. Configure an Access application and an admin email allowlist before deployment.</p>
+    <p class="admin-error hidden" id="adminError" role="alert"></p>
+    <section class="admin-list-panel admin-inbox">
+      <div class="admin-list-heading"><h2>Guest bookings &amp; payments</h2><div>
+        <button type="button" class="btn-outline sm" id="refreshBookingsBtn">Refresh bookings</button>
+        <button type="button" class="btn-outline sm hidden" id="loadMoreBookingsBtn">Load older</button>
+      </div></div>
+      <div class="admin-event-list" id="adminBookings" aria-live="polite">Loading bookings…</div>
+    </section>
+    <section class="admin-list-panel admin-inbox">
+      <div class="admin-list-heading"><h2>Guest messages</h2><div><button type="button" class="btn-outline sm" id="refreshMessagesBtn">Refresh inbox</button> <button type="button" class="btn-outline sm hidden" id="loadMoreMessagesBtn">Load older</button></div></div>
+      <div class="admin-event-list" id="adminMessages" aria-live="polite">Loading messages…</div>
+    </section>
+    <section class="admin-layout">
+      <div class="admin-list-panel">
+        <div class="admin-list-heading"><h2>Event listings</h2><button type="button" class="btn-outline sm" id="refreshEventsBtn">Refresh</button></div>
+        <div class="admin-event-list" id="adminEventList" aria-live="polite">Loading events…</div>
+      </div>
+      <form class="admin-form hidden" id="eventForm">
+        <div class="admin-form-heading"><div><p class="section-tag">Listing editor</p><h2 id="formTitle">Create an event</h2></div>
+          <button type="button" class="btn-outline sm" id="cancelEditBtn">Close</button>
+        </div>
+        <input type="hidden" id="eventId"/>
+        <div class="admin-fields">
+          <label>Event title<input id="eventTitle" name="title" required maxlength="120" autocomplete="off"/></label>
+          <label>Category<select id="eventCategory" name="category" required>
+            <option>Corporate</option><option>Wedding</option><option>Festival</option><option>Tech</option><option>Social</option>
+          </select></label>
+          <label>Date<input id="eventDate" name="date" type="date" required/></label>
+          <label>Time<input id="eventTime" name="time" required maxlength="60" placeholder="7:00 PM – 11:00 PM"/></label>
+          <label>Venue<input id="eventVenue" name="venue" required maxlength="160"/></label>
+          <label>Address<input id="eventAddress" name="address" required maxlength="200"/></label>
+          <label>Price per seat (KES)<input id="eventPrice" name="price" type="number" required min="0" max="10000000"/></label>
+          <label>Capacity<input id="eventCapacity" name="capacity" type="number" required min="1" max="1000000"/></label>
+          <label>Seats available<input id="eventSeatsLeft" name="seatsLeft" type="number" required min="0" max="1000000"/></label>
+          <label class="admin-wide">Description<textarea id="eventDescription" name="description" required maxlength="2000" rows="4"></textarea></label>
+          <label class="admin-wide">Services (comma-separated)<input id="eventServices" name="services" placeholder="Catering, Photography"/></label>
+          <label class="admin-wide">Tags (comma-separated)<input id="eventTags" name="tags" placeholder="gala, networking"/></label>
+          <label class="admin-wide">Meals (one per line: name | price | description)<textarea id="eventMeals" name="meals" rows="4" placeholder="Dinner | 1500 | Three-course meal"></textarea></label>
+          <label class="admin-image admin-wide">Event image<input id="eventImageFile" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp"/>
+            <span>Image is compressed to WebP in your browser before upload (max 480 KB).</span><img id="imagePreview" alt="Selected event preview" class="hidden"/></label>
+          <label class="admin-check admin-wide"><input id="eventFeatured" name="isFeatured" type="checkbox"/> Feature on the home page</label>
+        </div>
+        <div class="admin-form-actions"><button class="btn-primary" id="saveEventBtn" type="submit">Save event</button>
+          <button class="btn-outline" type="button" id="cancelFormBtn">Cancel</button></div>
+      </form>
+    </section>
+  </main>
+  <footer class="footer"></footer>
+  <script src="data.js"></script>
+  <script src="notifications.js"></script>
+  <script src="shared-ui.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

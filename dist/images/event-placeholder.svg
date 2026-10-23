@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#201b13"/><stop offset="1" stop-color="#090909"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#d4af5e" stop-opacity=".24"/><stop offset="1" stop-color="#d4af5e" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h1200v800H0z"/>
+  <circle cx="600" cy="390" r="450" fill="url(#glow)"/>
+  <path d="m600 110 275 275-275 275-275-275z" fill="none" stroke="#d4af5e" stroke-opacity=".68" stroke-width="3"/>
+  <path d="m600 235 150 150-150 150-150-150z" fill="none" stroke="#d4af5e" stroke-opacity=".44" stroke-width="2"/>
+  <path d="M0 690h1200" stroke="#d4af5e" stroke-opacity=".35"/>
+  <text x="600" y="730" fill="#f7f2e9" font-family="Georgia,serif" font-size="24" letter-spacing="9" text-anchor="middle">OTARA SKYPRO · CURATED EXPERIENCES</text>
+</svg>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#0e0d0b"/>
+<title>My Dashboard — Otara SkyPro</title>
+<meta name="description" content="View your bookings, manage reminders and track notifications on Otara SkyPro."/>
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="style.css"/>
+<link rel="stylesheet" href="shared-ui.css"/>
+</head>
+<body>
+<script src="icons.js"></script>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+<div id="notifBanner" class="notif-banner hidden" role="status" aria-live="polite">
+  <span id="notifText"></span>
+  <button type="button" onclick="closeNotif()" aria-label="Dismiss"><svg class="icon icon-sm"><use href="#icon-close"></use></svg></button>
+</div>
+
+<header class="nav" id="siteNav">
+  <a href="index.html" class="nav-logo"><img class="brand-mark" src="images/logo.svg" alt=""/><span>Otara SkyPro</span></a>
+  <nav aria-label="Primary"><ul class="nav-links" id="navLinks">
+    <li><a href="index.html">Home</a></li><li><a href="events.html">Events</a></li>
+    <li><a href="booking.html">Book</a></li><li><a href="dashboard.html" class="active" aria-current="page">Dashboard</a></li>
+  </ul></nav>
+  <div class="nav-actions">
+    <button class="btn-notif" id="notifBtn" type="button" onclick="toggleNotifPanel()" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false" aria-controls="notifPanel">
+      <svg class="icon"><use href="#icon-bell"></use></svg><span class="notif-dot" id="notifDot" aria-hidden="true"></span>
+    </button>
+    <a href="booking.html" class="btn-primary">Reserve Now</a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks">
+      <svg class="icon"><use href="#icon-menu"></use></svg>
+    </button>
+  </div>
+</header>
+<div id="notifPanel" class="notif-panel hidden" role="dialog" aria-label="Notifications">
+  <div class="notif-panel-header">
+    <h3>Notifications</h3>
+    <button type="button" onclick="toggleNotifPanel(false)" aria-label="Close"><svg class="icon icon-sm"><use href="#icon-close"></use></svg></button>
+  </div>
+  <div id="notifList" class="notif-list"></div>
+  <div class="notif-panel-footer"><button type="button" onclick="clearNotifs()" class="btn-clear">Clear all</button></div>
+</div>
+
+<main id="main">
+<section class="page-hero short">
+  <div class="ph-bg" aria-hidden="true" style="background-image:url('/images/hero.png')"></div>
+  <div class="ph-overlay" aria-hidden="true"></div>
+  <div class="ph-content"><p class="hero-kicker">Your Account</p><h1>My <em>Dashboard</em></h1></div>
+</section>
+
+<section class="dashboard-section">
+  <div class="dash-stats" id="dashStats"></div>
+  <div class="dash-tabs" role="tablist">
+    <button class="dash-tab active" onclick="showTab('bookings',this)" role="tab" aria-selected="true">My Bookings</button>
+    <button class="dash-tab" onclick="showTab('reminders',this)" role="tab">Reminders</button>
+    <button class="dash-tab" onclick="showTab('notifications',this)" role="tab">Notifications</button>
+  </div>
+  <div class="dash-panel" id="tab-bookings">
+    <div id="bookingsContainer"></div>
+    <div id="noBookings" class="empty-state hidden">
+      <div class="empty-icon"><svg class="icon"><use href="#icon-ticket"></use></svg></div>
+      <h3>No Bookings Yet</h3>
+      <p>Start by exploring and booking an event.</p>
+      <a href="events.html" class="btn-primary">Browse Events <svg class="icon icon-sm"><use href="#icon-arrow-right"></use></svg></a>
+    </div>
+    <section class="booking-recovery-panel" aria-labelledby="bookingRecoveryTitle">
+      <h2 id="bookingRecoveryTitle">Recover a booking</h2>
+      <p>Enter the booking reference and recovery code saved at checkout. Keep the code private.</p>
+      <form id="bookingRecoveryForm">
+        <label for="recoveryReference">Booking reference</label>
+        <input id="recoveryReference" name="reference" autocomplete="off" required/>
+        <label for="recoveryCode">Recovery code</label>
+        <input id="recoveryCode" name="code" type="password" autocomplete="off" required/>
+        <button class="btn-primary" type="submit">Fetch booking details</button>
+      </form>
+      <p id="bookingRecoveryMessage" role="status" aria-live="polite"></p>
+      <div id="recoveredBookingDetails"></div>
+    </section>
+  </div>
+  <div class="dash-panel hidden" id="tab-reminders">
+    <div id="remindersContainer"></div>
+    <div id="noReminders" class="empty-state hidden">
+      <div class="empty-icon"><svg class="icon"><use href="#icon-bell"></use></svg></div>
+      <h3>No Active Reminders</h3>
+      <p>Enable reminders when booking an event.</p>
+      <a href="events.html" class="btn-primary">Book an Event <svg class="icon icon-sm"><use href="#icon-arrow-right"></use></svg></a>
+    </div>
+  </div>
+  <div class="dash-panel hidden" id="tab-notifications">
+    <div class="dash-notif-header">
+      <h3>All Notifications</h3>
+      <button onclick="clearNotifs();renderNotifTab()" class="btn-clear">Clear All</button>
+    </div>
+    <div id="notifTabContent"></div>
+  </div>
+</section>
+</main>
+
+<div id="detailModal" class="modal-overlay hidden" onclick="if(event.target.id==='detailModal')closeDetail()">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <button class="modal-close" onclick="closeDetail()" aria-label="Close"><svg class="icon icon-sm"><use href="#icon-close"></use></svg></button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo"><svg class="icon"><use href="#icon-logo"></use></svg> Otara SkyPro</div>
+      <p>Conveniently manage your events with us.</p>
+      <div class="footer-social">
+        <a href="https://twitter.com/" target="_blank" rel="noopener" aria-label="X"><svg class="icon"><use href="#icon-twitter"></use></svg></a>
+        <a href="https://linkedin.com/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg class="icon"><use href="#icon-linkedin"></use></svg></a>
+        <a href="https://instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><svg class="icon"><use href="#icon-instagram"></use></svg></a>
+        <a href="https://wa.me/254705995775" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="icon"><use href="#icon-whatsapp"></use></svg></a>
+      </div>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <h4>Navigate</h4>
+      <a href="index.html">Home</a><a href="events.html">Events</a><a href="booking.html">Book</a><a href="dashboard.html">Dashboard</a>
+    </nav>
+    <div class="footer-links">
+      <h4>Contact</h4>
+      <a href="tel:+254705995775"><svg class="icon icon-sm"><use href="#icon-phone"></use></svg> +254 705 995 775</a>
+      <a href="mailto:skypro@atomicmail.io"><svg class="icon icon-sm"><use href="#icon-mail"></use></svg> skypro@atomicmail.io</a>
+    </div>
+    <div class="footer-newsletter">
+      <h4>Newsletter</h4>
+      <p>Get first access to new events.</p>
+      <form class="newsletter-form" onsubmit="return submitNewsletter(event)">
+        <input type="email" placeholder="you@email.com" required aria-label="Email"/>
+        <button type="submit" aria-label="Subscribe"><svg class="icon"><use href="#icon-send"></use></svg></button>
+      </form>
+    </div>
+  </div>
+  <div class="footer-bottom"><p>© <span id="year">2026</span> Otara SkyPro · Nairobi, Kenya.</p></div>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="Back to top"><svg class="icon"><use href="#icon-arrow-up"></use></svg></button>
+
+<script src="data.js"></script>
+<script src="notifications.js"></script>
+<script src="shared-ui.js"></script>
+<script>
+function getBookings() { try { return JSON.parse(localStorage.getItem(BOOKING_KEY) || '[]'); } catch { return []; } }
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('bookingRecoveryForm').addEventListener('submit', recoverBooking);
+  renderDashStats();
+  renderBookings();
+  renderReminders();
+  initNotifications();
+
+  const nav = document.getElementById('siteNav');
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  const toTop = document.getElementById('toTop');
+  navToggle && navToggle.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('is-open');
+    navToggle.setAttribute('aria-expanded', String(open));
+  });
+  navLinks && navLinks.addEventListener('click', e => {
+    if (e.target.tagName === 'A') { navLinks.classList.remove('is-open'); navToggle.setAttribute('aria-expanded', 'false'); }
+  });
+  let ticking = false;
+  const onScroll = () => {
+    const y = window.scrollY;
+    nav && nav.classList.toggle('scrolled', y > 40);
+    toTop && toTop.classList.toggle('is-on', y > 700);
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+  toTop && toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  const y = document.getElementById('year'); if (y) y.textContent = String(Math.max(2026, new Date().getFullYear()));
+});
+
+async function recoverBooking(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const reference = form.elements.reference.value.trim();
+  const code = form.elements.code.value.trim();
+  const message = document.getElementById('bookingRecoveryMessage');
+  const output = document.getElementById('recoveredBookingDetails');
+  const button = form.querySelector('button[type="submit"]');
+  message.textContent = '';
+  output.innerHTML = '';
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(reference) ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(code)) {
+    message.textContent = 'Enter a valid booking reference and recovery code.';
+    return;
+  }
+  button.disabled = true;
+  message.textContent = 'Fetching your booking…';
+  try {
+    const response = await fetch(`/api/bookings/details?reference=${encodeURIComponent(reference)}`, {
+      cache: 'no-store',
+      headers: { Accept: 'application/json', 'X-Booking-Token': code }
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Unable to fetch this booking.');
+
+    const statusLabels = {
+      paid: 'Paid',
+      pending: 'Payment pending',
+      initiating: 'Payment pending',
+      failed: 'Payment failed',
+      timed_out: 'Payment timed out',
+      review: 'Payment under review',
+      unknown: 'Payment status unknown'
+    };
+    const previous = getBookings().find(booking => booking.ref === result.reference) || {};
+    const eventInfo = events.find(item => item.id === result.event.id);
+    const booking = {
+      ...previous,
+      schemaVersion: 3,
+      ref: result.reference,
+      name: result.guest.name || '',
+      email: result.guest.email || '',
+      phone: result.guest.phone || '',
+      eventId: result.event.id,
+      eventSlug: result.event.slug,
+      event: result.event.title,
+      date: result.event.date,
+      time: result.event.time,
+      venue: result.event.venue,
+      image: result.event.image || previous.image || eventInfo?.image || 'images/event-placeholder.svg',
+      seats: result.order.seats,
+      tables: result.order.tables,
+      seatingPreference: result.order.seatingPreference,
+      meals: result.order.meals,
+      total: result.order.total,
+      subtotal: result.order.total,
+      currency: result.order.currency,
+      status: statusLabels[result.payment.status] || result.payment.status,
+      notes: result.guest.notes,
+      bookedAt: result.createdAt
+    };
+    const bookings = getBookings().filter(item => item.ref !== booking.ref);
+    bookings.push(booking);
+    localStorage.setItem(BOOKING_KEY, JSON.stringify(bookings));
+    sessionStorage.setItem(`otara_booking_token_${booking.ref}`, code);
+    renderBookings();
+    renderDashStats();
+    form.reset();
+    message.textContent = 'Booking details loaded and saved in this browser.';
+    output.innerHTML = `
+      <article class="recovered-booking">
+        <h3>${escapeHTML(booking.event)}</h3>
+        <p><strong>Status:</strong> ${escapeHTML(booking.status)}</p>
+        <p><strong>Reference:</strong> ${escapeHTML(booking.ref)}</p>
+        <p><strong>Date:</strong> ${escapeHTML(formatDateParts(booking.date).full)} · ${escapeHTML(booking.time)}</p>
+        <p><strong>Venue:</strong> ${escapeHTML(booking.venue)}</p>
+        <p><strong>Guest:</strong> ${escapeHTML(booking.name)} · ${escapeHTML(booking.email)}</p>
+        <p><strong>Mobile:</strong> ${escapeHTML(booking.phone)}</p>
+        <p><strong>Order:</strong> ${booking.seats} seats · ${booking.tables} tables · ${formatKES(booking.total)}</p>
+        <p><strong>Payment receipt:</strong> ${escapeHTML(result.payment.receipt || 'Not available')}</p>
+        <p><strong>Payment attempts:</strong> ${result.payment.attempts.length}</p>
+      </article>`;
+  } catch (error) {
+    message.textContent = error.message || 'Unable to fetch this booking. Check your reference and code.';
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function showTab(name, btn) {
+  document.querySelectorAll('.dash-panel').forEach(p => p.classList.add('hidden'));
+  document.querySelectorAll('.dash-tab').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  btn.classList.add('active');
+  btn.setAttribute('aria-selected', 'true');
+  if (name === 'notifications') renderNotifTab();
+}
+
+function renderDashStats() {
+  const bookings = getBookings();
+  const total = bookings.reduce((s, b) => s + (b.total || 0), 0);
+  const upcoming = bookings.filter(b => new Date(b.date) >= new Date() && b.status !== 'Cancelled').length;
+  document.getElementById('dashStats').innerHTML = `
+    <div class="dash-stat"><div class="dash-stat-num">${bookings.length}</div><div class="dash-stat-label">Total Bookings</div></div>
+    <div class="dash-stat"><div class="dash-stat-num">${upcoming}</div><div class="dash-stat-label">Upcoming Events</div></div>
+    <div class="dash-stat"><div class="dash-stat-num">${formatKES(total)}</div><div class="dash-stat-label">Amount Reserved</div></div>
+    <div class="dash-stat"><div class="dash-stat-num">${getNotifications().length}</div><div class="dash-stat-label">Notifications</div></div>`;
+}
+
+function renderBookings() {
+  const bookings = getBookings();
+  const container = document.getElementById('bookingsContainer');
+  const noBookings = document.getElementById('noBookings');
+  if (!bookings.length) { noBookings.classList.remove('hidden'); container.innerHTML = ''; return; }
+  noBookings.classList.add('hidden');
+  container.innerHTML = bookings.slice().reverse().map(b => `
+    <div class="booking-card" onclick="showDetail('${escapeHTML(b.ref)}')" role="button" tabindex="0">
+      <div class="bk-img" style="background-image:url('${escapeHTML(b.image)}')"></div>
+      <div class="bk-info">
+        <div class="bk-header"><h3>${escapeHTML(b.event)}</h3><span class="status-badge ${escapeHTML((b.status||'pending').toLowerCase())}">${escapeHTML(b.status)}</span></div>
+        <p><svg class="icon icon-sm"><use href="#icon-calendar"></use></svg> ${formatDateParts(b.date).full}</p>
+        <p><svg class="icon icon-sm"><use href="#icon-map-pin"></use></svg> ${escapeHTML(b.venue)}</p>
+        <p><svg class="icon icon-sm"><use href="#icon-ticket"></use></svg> ${b.seats} seat(s) · ${b.tables} table(s)</p>
+        <div class="bk-footer"><span class="bk-total">${formatKES(b.total)}</span><span class="bk-ref">Ref: ${escapeHTML(b.ref)}</span></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderReminders() {
+  const bookings = getBookings().filter(b => b.reminderPref && b.reminderPref !== 'none' && b.status !== 'Cancelled');
+  const container = document.getElementById('remindersContainer');
+  const noReminders = document.getElementById('noReminders');
+  if (!bookings.length) { noReminders.classList.remove('hidden'); container.innerHTML = ''; return; }
+  noReminders.classList.add('hidden');
+  const labels = { '1day': '1 day before', '3days': '3 days before', '1week': '1 week before', 'onday': 'On the day' };
+  container.innerHTML = `<div class="reminders-list">${bookings.map(b => `
+    <div class="reminder-card">
+      <div class="reminder-icon"><svg class="icon"><use href="#icon-bell"></use></svg></div>
+      <div class="reminder-info">
+        <strong>${escapeHTML(b.event)}</strong>
+        <p>${formatDateParts(b.date).full} · ${escapeHTML(b.venue)}</p>
+        <p class="reminder-pref">Reminder: ${escapeHTML(labels[b.reminderPref] || b.reminderPref)}</p>
+      </div>
+      <button class="btn-outline sm" onclick="sendTestReminder('${b.ref}')">Send Test</button>
+    </div>`).join('')}</div>`;
+}
+
+function renderNotifTab() {
+  const notifs = getNotifications();
+  const el = document.getElementById('notifTabContent');
+  if (!notifs.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">${icon('bell')}</div><h3>No Notifications</h3><p>Notifications from bookings and reminders appear here.</p></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="notif-tab-list">${notifs.map(n => `
+    <div class="notif-tab-item">
+      <div class="notif-tab-msg"><strong>${escapeHTML(n.title || '')}</strong> ${escapeHTML(n.body)}</div>
+      <div class="notif-tab-time">${n.time}</div>
+    </div>`).join('')}</div>`;
+}
+
+function showDetail(ref) {
+  const b = getBookings().find(bk => bk.ref === ref);
+  if (!b) return;
+  const mealsHtml = b.meals && b.meals.length
+    ? b.meals.map(m => `<div class="summary-line"><span>${escapeHTML(m.name)} ×${m.qty}</span><span>${formatKES(m.price * m.qty)}</span></div>`).join('')
+    : '<p style="color:var(--text-mute)">No meals selected</p>';
+  document.getElementById('detailContent').innerHTML = `
+    <div class="modal-img" style="background-image:url('${escapeHTML(b.image)}')"></div>
+    <div class="modal-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+        <h2 class="modal-title" style="margin:0">${escapeHTML(b.event)}</h2>
+        <span class="status-badge ${escapeHTML((b.status||'pending').toLowerCase())}">${escapeHTML(b.status)}</span>
+      </div>
+      <div class="modal-meta" style="margin-top:1.2rem">
+        <div class="meta-item"><svg class="icon"><use href="#icon-calendar"></use></svg><strong>${formatDateParts(b.date).full}</strong></div>
+        <div class="meta-item"><svg class="icon"><use href="#icon-clock"></use></svg><strong>${escapeHTML(b.time || 'TBD')}</strong></div>
+        <div class="meta-item"><svg class="icon"><use href="#icon-map-pin"></use></svg><strong>${escapeHTML(b.venue)}</strong></div>
+        <div class="meta-item"><svg class="icon"><use href="#icon-user"></use></svg><strong>${escapeHTML(b.name)}</strong></div>
+        <div class="meta-item"><svg class="icon"><use href="#icon-mail"></use></svg><strong>${escapeHTML(b.email)}</strong></div>
+        <div class="meta-item"><svg class="icon"><use href="#icon-phone"></use></svg><strong>${escapeHTML(b.phone)}</strong></div>
+        <div class="meta-item"><svg class="icon"><use href="#icon-ticket"></use></svg><strong>${b.seats} seat(s) · ${b.tables} table(s)</strong></div>
+        <div class="meta-item"><svg class="icon"><use href="#icon-info"></use></svg><strong>Ref: ${escapeHTML(b.ref)}</strong></div>
+      </div>
+      <div class="modal-section"><h4>Meals Ordered</h4>${mealsHtml}</div>
+      <div class="summary-total"><span>${b.status === 'Payment pending' ? 'Amount Due' : 'Booking Total'}</span><span>${formatKES(b.total)}</span></div>
+      <div style="margin-top:1rem;display:flex;gap:.7rem;flex-wrap:wrap">
+        <button class="btn-outline sm" onclick="sendTestReminder('${b.ref}')"><svg class="icon icon-sm"><use href="#icon-bell"></use></svg> Send Reminder</button>
+        <button class="btn-outline sm danger" onclick="cancelBooking('${b.ref}')"><svg class="icon icon-sm"><use href="#icon-close"></use></svg> Cancel Booking</button>
+      </div>
+    </div>`;
+  document.getElementById('detailModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeDetail() {
+  document.getElementById('detailModal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function sendTestReminder(ref) {
+  const b = getBookings().find(bk => bk.ref === ref);
+  if (!b) return;
+  addNotification('Reminder sent', `"${b.event}" is coming up on ${formatDateParts(b.date).full} at ${b.venue}. Ref: ${b.ref}`, { icon: 'bell' });
+  showNotifBanner(`Reminder sent for ${b.event}`, 'check-circle');
+  renderNotifTab();
+  renderDashStats();
+}
+
+function cancelBooking(ref) {
+  if (!confirm('Are you sure you want to cancel this booking?')) return;
+  const bookings = getBookings().map(b => b.ref === ref ? { ...b, status: 'Cancelled' } : b);
+  localStorage.setItem(BOOKING_KEY, JSON.stringify(bookings));
+  closeDetail();
+  renderBookings();
+  renderDashStats();
+  renderReminders();
+  addNotification('Booking cancelled', `Ref ${ref} has been cancelled.`, { icon: 'alert' });
+}
+</script>
+</body>
+</html>

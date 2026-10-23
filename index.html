@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#0e0d0b"/>
+<title>Otara SkyPro — Curated Experiences, Beautifully Managed</title>
+<meta name="description" content="Otara SkyPro curates corporate galas, weddings, retreats and summits across Nairobi. Explore events, book a space, and manage everything in one place."/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Otara SkyPro — Curated Experiences, Beautifully Managed"/>
+<meta property="og:description" content="Corporate galas, weddings, retreats — curated, coordinated, unforgettable."/>
+<meta property="og:image" content="images/hero.png"/>
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg"/>
+<link rel="apple-touch-icon" href="images/favicon.svg"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="style.css"/>
+<link rel="stylesheet" href="shared-ui.css"/>
+</head>
+<body>
+<script src="icons.js"></script>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<div id="notifBanner" class="notif-banner hidden" role="status" aria-live="polite">
+  <span id="notifText"></span>
+  <button type="button" onclick="closeNotif()" aria-label="Dismiss">
+    <svg class="icon icon-sm"><use href="#icon-close"></use></svg>
+  </button>
+</div>
+
+<header class="nav" id="siteNav">
+  <a href="index.html" class="nav-logo" aria-label="Otara SkyPro home">
+    <img class="brand-mark" src="images/logo.svg" alt=""/><span>Otara SkyPro</span>
+  </a>
+  <nav aria-label="Primary">
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html" class="active" aria-current="page">Home</a></li>
+      <li><a href="events.html">Events</a></li>
+      <li><a href="booking.html">Book</a></li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+    </ul>
+  </nav>
+  <div class="nav-actions">
+    <button class="btn-notif" id="notifBtn" type="button" onclick="toggleNotifPanel()" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false" aria-controls="notifPanel">
+      <svg class="icon"><use href="#icon-bell"></use></svg>
+      <span class="notif-dot" id="notifDot" aria-hidden="true"></span>
+    </button>
+    <a href="booking.html" class="btn-primary">Reserve Now</a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks">
+      <svg class="icon"><use href="#icon-menu"></use></svg>
+    </button>
+  </div>
+</header>
+
+<div id="notifPanel" class="notif-panel hidden" role="dialog" aria-label="Notifications">
+  <div class="notif-panel-header">
+    <h3>Notifications</h3>
+    <button type="button" onclick="toggleNotifPanel(false)" aria-label="Close">
+      <svg class="icon icon-sm"><use href="#icon-close"></use></svg>
+    </button>
+  </div>
+  <div id="notifList" class="notif-list"></div>
+  <div class="notif-panel-footer">
+    <button type="button" onclick="clearNotifs()" class="btn-clear">Clear all</button>
+  </div>
+</div>
+
+<main id="main">
+
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="hero-img"></div>
+      <div class="hero-overlay"></div>
+    </div>
+    <style>
+  .hero-content {
+    position: relative;
+    isolation: isolate;
+  }
+  .hero-content::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: url("images/hero.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.65;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* soft shadow for readable text over the image */
+  .hero-content .hero-kicker,
+  .hero-content .hero-sub {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .hero-content .hero-title,
+  .hero-content .hero-title span,
+  .hero-content .hero-title em {
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6), 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+
+  /* buttons get a drop shadow instead, so their labels stay crisp */
+  .hero-content .hero-btns a {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  }
+</style>
+
+<div class="hero-content">
+  <p class="hero-kicker">Est. 2026 · Nairobi &amp; Beyond</p>
+  <h1 class="hero-title" id="heroTitle">
+    <span class="line"><span>Where Every</span></span>
+    <span class="line"><span><em>Moment</em></span></span>
+    <span class="line"><span>Becomes</span></span>
+    <span class="line"><span>a Memory</span></span>
+  </h1>
+  <p class="hero-sub">Corporate galas, weddings, retreats — curated, coordinated, unforgettable.</p>
+  <div class="hero-btns">
+    <a href="events.html" class="btn-primary lg">Explore Events <svg class="icon icon-sm"><use href="#icon-arrow-right"></use></svg></a>
+    <a href="booking.html" class="btn-outline lg">Book a Space</a>
+  </div>
+</div>
+    <div class="hero-ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>UPCOMING · GALA NIGHT · JAN 16 &nbsp;·&nbsp; TECH SUMMIT · FEB 11 &nbsp;·&nbsp; WEDDING EXPO · MAR 6 &nbsp;·&nbsp; CULTURAL FEST · APR 24 &nbsp;·&nbsp;</span>
+        <span>UPCOMING · GALA NIGHT · JAN 16 &nbsp;·&nbsp; TECH SUMMIT · FEB 11 &nbsp;·&nbsp; WEDDING EXPO · MAR 6 &nbsp;·&nbsp; CULTURAL FEST · APR 24 &nbsp;·&nbsp;</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-bar" aria-label="Otara SkyPro in numbers">
+    <div class="container stats-inner">
+      <div class="stat"><span class="stat-num" data-target="1200" data-suffix="+">0</span><span class="stat-label">Events Hosted</span></div>
+      <span class="stat-div" aria-hidden="true"></span>
+      <div class="stat"><span class="stat-num" data-target="48" data-suffix="K+">0</span><span class="stat-label">Happy Guests</span></div>
+      <span class="stat-div" aria-hidden="true"></span>
+      <div class="stat"><span class="stat-num" data-target="96">0</span><span class="stat-label">Venue Partners</span></div>
+      <span class="stat-div" aria-hidden="true"></span>
+      <div class="stat"><span class="stat-num" data-target="4.9" data-decimals="1" data-suffix="★">0</span><span class="stat-label">Average Rating</span></div>
+    </div>
+  </section>
+
+  <section class="section on-cream" id="featured" aria-labelledby="featuredTitle">
+    <div class="container">
+      <div class="section-header reveal">
+        <div>
+          <p class="section-tag">Featured</p>
+          <h2 class="section-title" id="featuredTitle">Upcoming <em>Highlights</em></h2>
+        </div>
+        <a href="events.html" class="btn-link">View all events <svg class="icon icon-sm"><use href="#icon-arrow-right"></use></svg></a>
+      </div>
+      <p id="featuredEventsStatus" role="status" aria-live="polite">Loading events…</p>
+      <div class="events-grid" id="featuredGrid"></div>
+    </div>
+  </section>
+
+  <section class="services-strip" aria-labelledby="servicesTitle">
+    <div class="services-inner">
+      <h2 class="strip-title reveal" id="servicesTitle">Everything You Need, <em>Under One Roof</em></h2>
+      <div class="services-grid">
+        <article class="service-card reveal">
+          <div class="service-icon"><svg class="icon"><use href="#icon-utensils"></use></svg></div>
+          <h3>Catering &amp; Meals</h3>
+          <p>Curated menus from local and international chefs, with vegetarian, vegan and halal options.</p>
+        </article>
+        <article class="service-card reveal">
+          <div class="service-icon"><svg class="icon"><use href="#icon-mic"></use></svg></div>
+          <h3>AV &amp; Entertainment</h3>
+          <p>State-of-the-art sound, lighting, live bands, DJs and professional MCs.</p>
+        </article>
+        <article class="service-card reveal">
+          <div class="service-icon"><svg class="icon"><use href="#icon-seat"></use></svg></div>
+          <h3>Tables &amp; Seating</h3>
+          <p>Flexible layouts — banquet, theatre, boardroom, cocktail or classroom.</p>
+        </article>
+        <article class="service-card reveal">
+          <div class="service-icon"><svg class="icon"><use href="#icon-camera"></use></svg></div>
+          <h3>Photography</h3>
+          <p>Professional photographers and videographers to capture every moment.</p>
+        </article>
+        <article class="service-card reveal">
+          <div class="service-icon"><svg class="icon"><use href="#icon-car"></use></svg></div>
+          <h3>Valet &amp; Transport</h3>
+          <p>Seamless arrival logistics, VIP transport and on-site parking management.</p>
+        </article>
+        <article class="service-card reveal">
+          <div class="service-icon"><svg class="icon"><use href="#icon-flower"></use></svg></div>
+          <h3>Décor &amp; Florals</h3>
+          <p>Bespoke floral arrangements and thematic décor by award-winning designers.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-cream-2 testimonials" aria-labelledby="reviewsTitle">
+    <div class="container">
+      <div class="section-header reveal">
+        <div>
+          <p class="section-tag">Reviews</p>
+          <h2 class="section-title" id="reviewsTitle">What Our <em>Guests </em>& <em>Partners</em> say</h2>
+        </div>
+      </div>
+      <div class="testimonials-grid">
+        <article class="testimonial-card reveal" data-delay="1">
+          <div class="t-stars" aria-label="Rated 5 out of 5">
+            <svg class="icon"><use href="#icon-star"></use></svg><svg class="icon"><use href="#icon-star"></use></svg><svg class="icon"><use href="#icon-star"></use></svg><svg class="icon"><use href="#icon-star"></use></svg><svg class="icon"><use href="#icon-star"></use></svg>
+          </div>
+          <p class="t-quote">“Otara SkyPro turned our product launch into a spectacular affair. Every detail was perfect — from catering to AV to guest management.”</p>
+          <div class="t-author"><div class="t-avatar">AM</div><div><strong>Amina Mwangi</strong><small>CEO, TechNova Kenya</small></div></div>
+        </article>
+        <article class="testimonial-card featured-t reveal" data-delay="2">
+          <div class="t-stars" aria-label="Rated 5 out of 5">
+            <svg class="icon"><use href="#icon-star"></use></svg><svg class="icon"><use href="#icon-star"></use></svg><svg class="icon"><use href="#icon-star"></use></svg><svg class="icon"><use href="#icon-star"></use></svg><svg class="icon"><use href="#icon-star"></use></svg>
+          </div>
+          <p class="t-quote">“Our wedding was flawlessly executed. The team anticipated every need before we asked — truly five stars and beyond.”</p>
+          <div class="t-author"><div class="t-avatar">JK</div><div><strong>James &amp; Kezia Otieno</strong><small>Wedding Clients</small></div></div>
+        </article>
+        <article class="testimonial-card reveal" data-delay="3">
+          <div class="t-stars" aria-label="Rated 5 out of 5">
+            <svg class="icon"><use href="#icon-star"></use></svg><svg class="icon"><use href="#icon-star"></use></svg><svg class="icon"><use href="#icon-star"></use></svg><svg class="icon"><use href="#icon-star"></use></svg><svg class="icon"><use href="#icon-star"></use></svg>
+          </div>
+          <p class="t-quote">“The online booking system is so intuitive. Booked tables, meals and a photographer in under 10 minutes. Exceptional.”</p>
+          <div class="t-author"><div class="t-avatar">DM</div><div><strong>David Mutua</strong><small>HR Director, Equity Bank</small></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-banner" aria-labelledby="ctaTitle">
+    <div class="cta-bg" aria-hidden="true"></div>
+    <div class="cta-overlay" aria-hidden="true"></div>
+    <div class="cta-content reveal">
+      <h2 id="ctaTitle">Ready to Create Something <em>Extraordinary?</em></h2>
+      <p>Join thousands of event hosts who trust Otara SkyPro for seamless, stunning experiences.</p>
+      <a href="booking.html" class="btn-primary lg">Start Planning Today <svg class="icon icon-sm"><use href="#icon-arrow-right"></use></svg></a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo"><svg class="icon"><use href="#icon-logo"></use></svg> Otara SkyPro</div>
+      <p>Conveniently manage your events with us — from intimate dinners to grand galas.</p>
+      <div class="footer-social">
+        <a href="https://twitter.com/" target="_blank" rel="noopener" aria-label="Otara SkyPro on X"><svg class="icon"><use href="#icon-twitter"></use></svg></a>
+        <a href="https://linkedin.com/" target="_blank" rel="noopener" aria-label="Otara SkyPro on LinkedIn"><svg class="icon"><use href="#icon-linkedin"></use></svg></a>
+        <a href="https://facebook.com/" target="_blank" rel="noopener" aria-label="Otara SkyPro on Facebook"><svg class="icon"><use href="#icon-facebook"></use></svg></a>
+        <a href="https://instagram.com/" target="_blank" rel="noopener" aria-label="Otara SkyPro on Instagram"><svg class="icon"><use href="#icon-instagram"></use></svg></a>
+        <a href="https://wa.me/254705995775" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg class="icon"><use href="#icon-whatsapp"></use></svg></a>
+      </div>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <h4>Navigate</h4>
+      <a href="index.html">Home</a>
+      <a href="events.html">Events</a>
+      <a href="booking.html">Book a Space</a>
+      <a href="dashboard.html">Dashboard</a>
+    </nav>
+    <nav class="footer-links" aria-label="Services">
+      <h4>Services</h4>
+      <a href="booking.html">Catering</a>
+      <a href="booking.html">AV &amp; Sound</a>
+      <a href="booking.html">Photography</a>
+      <a href="booking.html">Décor &amp; Florals</a>
+    </nav>
+    <div class="footer-newsletter">
+      <h4>Newsletter</h4>
+      <p>Get first access to new events and exclusive offers.</p>
+      <form class="newsletter-form" onsubmit="return submitNewsletter(event)">
+        <input type="email" placeholder="you@email.com" required aria-label="Email address"/>
+        <button type="submit" aria-label="Subscribe"><svg class="icon"><use href="#icon-send"></use></svg></button>
+      </form>
+      <div style="margin-top:1rem;display:flex;flex-direction:column;gap:.4rem;font-size:.78rem;color:var(--text-dim)">
+        <a href="tel:+254705995775" style="display:flex;align-items:center;gap:.5rem"><svg class="icon icon-sm" style="color:var(--gold-deep)"><use href="#icon-phone"></use></svg> +254 705 995 775</a>
+        <a href="mailto:skypro@atomicmail.io" style="display:flex;align-items:center;gap:.5rem"><svg class="icon icon-sm" style="color:var(--gold-deep)"><use href="#icon-mail"></use></svg> skypro@atomicmail.io</a>
+        <a href="#" onclick="openContactModal();return false;" style="display:flex;align-items:center;gap:.5rem"><svg class="icon icon-sm" style="color:var(--gold-deep)"><use href="#icon-info"></use></svg> Contact us</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom"><p>© <span id="year">2026</span> Otara SkyPro · Crafted with care in Nairobi.</p></div>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="Back to top">
+  <svg class="icon"><use href="#icon-arrow-up"></use></svg>
+</button>
+
+<div id="contactModal" class="modal-overlay contact-modal hidden" onclick="if(event.target.id==='contactModal')closeContactModal()">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+    <button class="modal-close" onclick="closeContactModal()" aria-label="Close">
+      <svg class="icon icon-sm"><use href="#icon-close"></use></svg>
+    </button>
+    <div class="contact-body">
+      <h2 id="contactTitle">Let&rsquo;s talk</h2>
+      <p>Tell us about your event — we usually reply within one working day.</p>
+      <div class="contact-channels">
+        <a class="contact-channel" href="tel:+254705995775">
+          <svg class="icon"><use href="#icon-phone"></use></svg>
+          <span>Call</span><strong>+254 705 995 775</strong>
+        </a>
+        <a class="contact-channel" href="mailto:skypro@atomicmail.io">
+          <svg class="icon"><use href="#icon-mail"></use></svg>
+          <span>Email</span><strong>skypro@atomicmail.io</strong>
+        </a>
+        <a class="contact-channel" href="https://wa.me/254705995775" target="_blank" rel="noopener">
+          <svg class="icon"><use href="#icon-whatsapp"></use></svg>
+          <span>WhatsApp</span><strong>Chat now</strong>
+        </a>
+      </div>
+      <form id="contactForm" onsubmit="return submitContactForm(event)">
+        <div class="form-group"><label class="form-label" for="contactName">Your name</label><input class="form-input" id="contactName" required/></div>
+        <div class="form-group"><label class="form-label" for="contactEmail">Email</label><input class="form-input" id="contactEmail" type="email" required/></div>
+        <div class="form-group"><label class="form-label" for="contactSubject">Subject</label><input class="form-input" id="contactSubject" placeholder="Booking, catering, custom event…"/></div>
+        <div class="form-group"><label class="form-label" for="contactBody">Message</label><textarea class="form-input" id="contactBody" required></textarea></div>
+        <button type="submit" class="btn-primary full-w">Send message <svg class="icon icon-sm"><use href="#icon-send"></use></svg></button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="notifications.js"></script>
+<script src="shared-ui.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const grid = document.getElementById('featuredGrid');
+  const featuredStatus = document.getElementById('featuredEventsStatus');
+  let eventRefreshActive = false;
+  let eventRefreshPending = false;
+  const refreshFeaturedEvents = async () => {
+    if (!grid || eventRefreshActive) { eventRefreshPending = true; return; }
+    eventRefreshActive = true;
+    try {
+      const available = await loadEvents();
+      const featured = events.filter(ev => ev.isFeatured && isEventUpcoming(ev)).slice(0, 3);
+      grid.innerHTML = featured.map((ev, i) => buildEventCard(ev, i)).join('');
+      featuredStatus.textContent = featured.length ? '' : 'No featured events are available right now.';
+      if (!available) featuredStatus.textContent = 'Showing saved event listings. Live updates will retry automatically.';
+      requestAnimationFrame(() => grid.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible')));
+    } finally {
+      eventRefreshActive = false;
+      if (eventRefreshPending) {
+        eventRefreshPending = false;
+        refreshFeaturedEvents();
+      }
+    }
+  };
+  if (grid) {
+    refreshFeaturedEvents();
+    window.setInterval(() => {
+      if (document.visibilityState === 'visible') refreshFeaturedEvents();
+    }, 10000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') refreshFeaturedEvents();
+    });
+  }
+
+  initNotifications();
+
+  const nav = document.getElementById('siteNav');
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  const toTop = document.getElementById('toTop');
+
+  navToggle && navToggle.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('is-open');
+    navToggle.setAttribute('aria-expanded', String(open));
+    if (open) toggleNotifPanel(false);
+  });
+  navLinks && navLinks.addEventListener('click', e => {
+    if (e.target.tagName === 'A') { navLinks.classList.remove('is-open'); navToggle.setAttribute('aria-expanded', 'false'); }
+  });
+
+  let ticking = false;
+  const onScroll = () => {
+    const y = window.scrollY;
+    nav && nav.classList.toggle('scrolled', y > 40);
+    toTop && toTop.classList.toggle('is-on', y > 700);
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+  toTop && toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  /* Reveal on intersection */
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); }
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
+    revealEls.forEach(el => io.observe(el));
+  } else revealEls.forEach(el => el.classList.add('is-visible'));
+
+  /* Counter */
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function animateCount(el) {
+    const target = parseFloat(el.dataset.target || '0');
+    const dec = parseInt(el.dataset.decimals || '0', 10);
+    const suf = el.dataset.suffix || '';
+    const fmt = v => (dec > 0 ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US')) + suf;
+    if (reduce) { el.textContent = fmt(target); return; }
+    const dur = 1800, start = performance.now();
+    (function frame(now) {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 4);
+      el.textContent = fmt(target * eased);
+      if (p < 1) requestAnimationFrame(frame);
+    })(start);
+  }
+  const statNums = document.querySelectorAll('.stat-num');
+  if ('IntersectionObserver' in window) {
+    const so = new IntersectionObserver(entries => entries.forEach(en => {
+      if (en.isIntersecting) { animateCount(en.target); so.unobserve(en.target); }
+    }), { threshold: 0.6 });
+    statNums.forEach(el => so.observe(el));
+  } else statNums.forEach(el => animateCount(el));
+
+  const y = document.getElementById('year'); if (y) y.textContent = String(Math.max(2026, new Date().getFullYear()));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard.html
+Disallow: /admin.html
+Disallow: /api/admin/
+
+Sitemap: https://otaraevents.pages.dev/sitemap.xml
