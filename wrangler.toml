@@ -2,7 +2,6 @@ name = "otara-skypro"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-10-22"
 
-main = "src/index.ts"
 
 [[d1_databases]]
 binding = "DB"
@@ -12,6 +11,3 @@ database_id = "REPLACE_WITH_D1_DATABASE_ID"
 
 [vars]
 dry-leaf-be47 = ""
-
-[assets]
-directory = "./dist"
