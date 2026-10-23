@@ -10,3 +10,6 @@ database_id = "REPLACE_WITH_D1_DATABASE_ID"
 
 [vars]
 dry-leaf-be47 = ""
+
+[assets]
+directory = "./dist"
