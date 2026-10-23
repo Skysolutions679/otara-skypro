@@ -80,7 +80,7 @@ binding are packaged as Pages Functions.
    ```powershell
    node scripts/build-pages.mjs
    node scripts/deployment-preflight.mjs
-   npx.cmd wrangler@latest pages deploy dist --project-name otara-skypro
+  npx.cmd wrangler@latest pages deploy dist --project-name=otara-skypro
    ```
 
    Add the resulting production hostname as a custom domain in Cloudflare
