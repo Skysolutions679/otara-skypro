@@ -2,6 +2,8 @@ name = "otara-skypro"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-10-22"
 
+main = "src/index.ts"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "otara-skypro"
