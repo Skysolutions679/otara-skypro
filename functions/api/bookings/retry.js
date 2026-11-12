@@ -10,6 +10,8 @@ import {
   recordAttemptResult
 } from '../../_lib/booking-payments.js';
 
+const MAX_REQUEST_LENGTH = 20000;
+
 function jsonError(message, status, extra = {}) {
   return Response.json({ error: message, ...extra }, {
     status,
@@ -22,6 +24,14 @@ function isUuid(value) {
     /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
+async function readRetryRequest(request) {
+  const contentLength = Number(request.headers.get('Content-Length') || 0);
+  if (contentLength > MAX_REQUEST_LENGTH) throw new Error('Request is too large.');
+  const body = await request.text();
+  if (body.length > MAX_REQUEST_LENGTH) throw new Error('Request is too large.');
+  return JSON.parse(body);
+}
+
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return jsonError('Booking storage is not configured.', 503);
   const idempotencyKey = request.headers.get('Idempotency-Key') || '';
@@ -31,11 +41,12 @@ export async function onRequestPost({ request, env }) {
   }
   let body;
   try {
-    body = await request.json();
+    body = await readRetryRequest(request);
   } catch (error) {
+    if (error.message === 'Request is too large.') return jsonError(error.message, 413);
     return jsonError('Request body must be valid JSON.', 400);
   }
-  if (!body || typeof body !== 'object' || !isUuid(body.reference)) {
+  if (!body || typeof body !== 'object' || Array.isArray(body) || !isUuid(body.reference)) {
     return jsonError('A valid booking reference is required.', 400);
   }
   if (body.paymentConsent !== true) return jsonError('Consent is required to send a mobile-money payment prompt.', 400);
@@ -101,7 +112,12 @@ export async function onRequestPost({ request, env }) {
       ).bind(`retry:${idempotencyKey}`, now, intent.id, idempotencyKey)
     ];
     try {
-      await env.DB.batch(statements);
+      const results = await env.DB.batch(statements);
+      if (Number(results?.[0]?.meta?.changes) !== 1) {
+        return jsonError('Another payment attempt is already in progress. Check payment status before retrying.', 409, {
+          status: 'initiating'
+        });
+      }
     } catch (error) {
       const duplicate = await env.DB.prepare(
         'SELECT id, status FROM payment_attempts WHERE idempotency_key = ?'

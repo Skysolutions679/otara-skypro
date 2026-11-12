@@ -22,7 +22,7 @@ This project is **Cloudflare Pages**, not a standalone Worker. Do not run
 `functions/` directory stays at the project root so the API routes and D1
 binding are packaged as Pages Functions.
 
-1. Install Node.js 20 or newer and authenticate Wrangler:
+1. Install Node.js 24 or newer and authenticate Wrangler:
 
    ```powershell
    npx.cmd wrangler@latest login
@@ -35,9 +35,10 @@ binding are packaged as Pages Functions.
    ```
 
    Copy the returned `database_id` into `wrangler.toml`, replacing
-   `REPLACE_WITH_D1_DATABASE_ID`. Replace `ACCESS_TEAM_DOMAIN` with the
-   Cloudflare Access team domain (for example, `my-team.cloudflareaccess.com`)
-   and `ADMIN_EMAILS` with comma-separated admin email addresses.
+   `REPLACE_WITH_D1_DATABASE_ID`. Under `[vars]`, replace
+   `REPLACE_WITH_ACCESS_TEAM_DOMAIN` with the Cloudflare Access team domain
+   (for example, `my-team.cloudflareaccess.com`) and
+   `REPLACE_WITH_ADMIN_EMAILS` with comma-separated admin email addresses.
 
 3. Apply the schema and create the Pages project:
 

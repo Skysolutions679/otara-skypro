@@ -391,6 +391,31 @@ test('past events cannot be booked through the API', async () => {
   }
 });
 
+test('oversized retry requests are rejected before database access', async () => {
+  const harness = createHarness();
+  try {
+    const { onRequestPost: retry } = await import(pathToFileURL(path.join(root, 'functions', 'api', 'bookings', 'retry.js')));
+    const response = await retry({
+      request: new Request('https://example.test/api/bookings/retry', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': '33333333-3333-4333-8333-333333333333',
+          'X-Booking-Token': accessToken
+        },
+        body: 'x'.repeat(20001)
+      }),
+      env: harness.env
+    });
+
+    assert.equal(response.status, 413);
+    assert.equal(harness.database.prepare('SELECT COUNT(*) AS count FROM payment_intents').get().count, 0);
+  } finally {
+    harness.restoreFetch();
+    harness.database.close();
+  }
+});
+
 test('provider timeout is terminal before a throttled change-number retry', async () => {
   const harness = createHarness({
     queryResponses: {
@@ -431,6 +456,41 @@ test('provider timeout is terminal before a throttled change-number retry', asyn
     const duplicateRetry = await retry({ request: retryRequest(), env: harness.env });
     assert.equal(duplicateRetry.status, 200);
     assert.equal(harness.getPushCount(), 2);
+  } finally {
+    harness.restoreFetch();
+    harness.database.close();
+  }
+});
+
+test('concurrent retries reserve only one payment prompt', async () => {
+  const harness = createHarness();
+  try {
+    const { body } = await createBooking(harness);
+    harness.database.prepare(
+      "UPDATE payment_intents SET status = 'failed', attempt_count = 1, last_attempt_at = '2000-01-01T00:00:00.000Z' WHERE booking_reference = ?"
+    ).run(body.reference);
+    harness.database.prepare(
+      "UPDATE bookings SET status = 'payment_failed' WHERE reference = ?"
+    ).run(body.reference);
+
+    const { onRequestPost: retry } = await import(pathToFileURL(path.join(root, 'functions', 'api', 'bookings', 'retry.js')));
+    const retryRequest = key => new Request('https://example.test/api/bookings/retry', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': key,
+        'X-Booking-Token': accessToken
+      },
+      body: JSON.stringify({ reference: body.reference, phone: '+254711222333', paymentConsent: true })
+    });
+    const responses = await Promise.all([
+      retry({ request: retryRequest('33333333-3333-4333-8333-333333333333'), env: harness.env }),
+      retry({ request: retryRequest('44444444-4444-4444-8444-444444444444'), env: harness.env })
+    ]);
+
+    assert.deepEqual(responses.map(response => response.status).sort(), [201, 409]);
+    assert.equal(harness.getPushCount(), 2);
+    assert.equal(harness.database.prepare('SELECT COUNT(*) AS count FROM payment_attempts').get().count, 2);
   } finally {
     harness.restoreFetch();
     harness.database.close();
